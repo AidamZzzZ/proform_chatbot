@@ -3,8 +3,8 @@ import subprocess
 import openpyxl
 from datetime import datetime
 
-TEMPLATE_PATH = "template/FORMATO PROFORMA MMC OFICIAL 16.01.xlsx"
-OUTPUT_DIR = "templates"
+TEMPLATE_PATH = "templates/proforma/FORMATO PROFORMA MMC OFICIAL 16.01.xlsx"
+OUTPUT_DIR = "templates/generadas"
 
 def generar_proforma_pdf(user_data):
     """
@@ -39,11 +39,11 @@ def generar_proforma_pdf(user_data):
 
     # Inyección de datos
     # Datos del Comprador
-    ws['B20'] = user_data.get('nombre', '')
+    ws['A20'] = user_data.get('nombre', '')
     ws['D20'] = user_data.get('ci_rif', '')
     ws['A23'] = user_data.get('domicilio', '')
-    ws['A25'] = user_data.get('correo', '')
-    ws['D25'] = user_data.get('telefono', '')
+    ws['A24'] = f"Correo:   {user_data.get('correo', '')}"
+    ws['D24'] = f"Teléfono:   {user_data.get('telefono', '')}"
 
     # Datos del Vehículo
     ws['A27'] = user_data.get('stock', '')
@@ -65,7 +65,10 @@ def generar_proforma_pdf(user_data):
     ws['D50'] = total
     
     # Fecha actual
-    ws['B55'] = datetime.now().strftime("%d/%m/%Y")
+    ws['B54'] = datetime.now().strftime("%d/%m/%Y")
+
+    # Configurar el área de impresión para evitar cientos de páginas vacías
+    ws.print_area = 'A1:H60'
 
     # Guardar el Excel temporal
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

@@ -2,3 +2,5 @@ openpyxl
 pandas
 python-telegram-bot
 python-dotenv
+pypdf
+reportlab
