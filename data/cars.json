@@ -1,0 +1,121 @@
+{
+  "Grand i10 GL HB 1.2L M/T": {
+    "colores": [
+      "Blanco",
+      "Rojo",
+      "Verde Oliva",
+      "Plateado / Gris oscuro",
+      "Negro",
+      "Verde azulado Oscuro",
+      "Azul Marino Oscuro"
+    ],
+    "anos": [
+      2025,
+      2026
+    ]
+  },
+  "Grand i10 GL HB 1.2L A/T": {
+    "colores": [
+      "Blanco",
+      "Rojo",
+      "Verde Oliva",
+      "Plateado / Gris oscuro",
+      "Negro",
+      "Verde azulado Oscuro",
+      "Azul Marino Oscuro"
+    ],
+    "anos": [
+      2025,
+      2026
+    ]
+  },
+  "Accent 1.5L A/T": {
+    "colores": [
+      "Blanco",
+      "Rojo",
+      "Verde Oliva",
+      "Plateado / Gris oscuro",
+      "Negro",
+      "Verde azulado Oscuro",
+      "Azul Marino Oscuro"
+    ],
+    "anos": [
+      2025,
+      2026
+    ]
+  },
+  "Elantra 2.0L A/T": {
+    "colores": [
+      "Blanco",
+      "Gris",
+      "Plata",
+      "Gris Titan",
+      "Rojo",
+      "Azul",
+      "Negro",
+      "Azul Periodo"
+    ],
+    "anos": [
+      2025,
+      2026
+    ]
+  },
+  "Grand i10 Sedan 1.2L A/T": {
+    "colores": [
+      "Blanco",
+      "Gris",
+      "Plata",
+      "Gris Oscuro",
+      "Negro",
+      "Azul marino"
+    ],
+    "anos": [
+      2025,
+      2026
+    ]
+  },
+  "Tucson 2.0L A/T 2WD": {
+    "colores": [
+      "Blanco",
+      "Gris claro (o plateado)",
+      "Gris medio",
+      "Gris oscuro",
+      "Verde oliva",
+      "Azul (o azul acero)",
+      "Rojo (o rojo oscuro)",
+      "Negro",
+      "Gris muy oscuro (o carbón)"
+    ],
+    "anos": [
+      2025,
+      2026
+    ]
+  },
+  "Creta 1.5L A/T": {
+    "colores": [
+      "Blanco",
+      "Gris claro (o plateado)",
+      "Gris medio",
+      "Gris oscuro",
+      "Verde oliva",
+      "Azul (o azul acero)",
+      "Rojo (o rojo oscuro)",
+      "Negro",
+      "Gris muy oscuro (o carbón)"
+    ],
+    "anos": [
+      2025,
+      2026
+    ]
+  },
+  "Palisade 3.8L A/T AWD": {
+    "colores": [
+      "Blanco",
+      "Plata metalizado"
+    ],
+    "anos": [
+      2025,
+      2026
+    ]
+  }
+}

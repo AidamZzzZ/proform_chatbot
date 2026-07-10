@@ -1,23 +1,65 @@
 import os
 import logging
-from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+from dotenv import load_dotenv
+from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ConversationHandler, MessageHandler, filters
 
-# Configuración de logging
+from handlers.start_handler import start_command
+from handlers.proforma_conversation import (
+    iniciar_proforma, recibir_nombre, recibir_ci_rif, recibir_domicilio, 
+    recibir_correo, recibir_telefono, recibir_stock, recibir_modelo, 
+    recibir_color, recibir_ano, recibir_serial_motor, recibir_serial_carroceria, 
+    recibir_placa, recibir_precio_vehiculo, recibir_certificado, 
+    recibir_costo_placa, recibir_traslado, cancelar,
+    NOMBRE, CI_RIF, DOMICILIO, CORREO, TELEFONO, STOCK, MODELO, COLOR, ANO, 
+    SERIAL_MOTOR, SERIAL_CARROCERIA, PLACA, PRECIO_VEHICULO, CERTIFICADO, COSTO_PLACA, TRASLADO
+)
+
+load_dotenv()
+TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
+
 logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     level=logging.INFO
 )
 
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text('¡Hola! Soy el bot de creación de proformas para Hyundai. ¿En qué te puedo ayudar?')
+def main():
+    if not TOKEN or TOKEN == "AQUI_TU_TOKEN":
+        print("⚠️ ERROR: Por favor configura TELEGRAM_BOT_TOKEN en el archivo .env")
+        return
+
+    application = ApplicationBuilder().token(TOKEN).build()
+
+    # Comando /start simple
+    application.add_handler(CommandHandler('start', start_command))
+
+    # Manejador de la conversación para la proforma
+    conv_handler = ConversationHandler(
+        entry_points=[CallbackQueryHandler(iniciar_proforma, pattern='^crear_proforma$')],
+        states={
+            NOMBRE: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_nombre)],
+            CI_RIF: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_ci_rif)],
+            DOMICILIO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_domicilio)],
+            CORREO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_correo)],
+            TELEFONO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_telefono)],
+            STOCK: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_stock)],
+            MODELO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_modelo)],
+            COLOR: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_color)],
+            ANO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_ano)],
+            SERIAL_MOTOR: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_serial_motor)],
+            SERIAL_CARROCERIA: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_serial_carroceria)],
+            PLACA: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_placa)],
+            PRECIO_VEHICULO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_precio_vehiculo)],
+            CERTIFICADO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_certificado)],
+            COSTO_PLACA: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_costo_placa)],
+            TRASLADO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_traslado)],
+        },
+        fallbacks=[CommandHandler('cancelar', cancelar)]
+    )
+
+    application.add_handler(conv_handler)
+    
+    print("🤖 Bot iniciado y escuchando...")
+    application.run_polling()
 
 if __name__ == '__main__':
-    # Aquí iría el token de tu bot de Telegram
-    # TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
-    # application = ApplicationBuilder().token(TOKEN).build()
-    
-    # application.add_handler(CommandHandler('start', start))
-    
-    # application.run_polling()
-    print("Bot inicializado (esperando configuración del token).")
+    main()
