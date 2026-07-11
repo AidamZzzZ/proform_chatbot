@@ -13,9 +13,10 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text('No tienes autorización para usar este bot.')
         return
 
-    # Crear el botón Inline
+    # Crear los botones Inline
     keyboard = [
-        [InlineKeyboardButton("📄 Crear Nueva Proforma", callback_data='crear_proforma')]
+        [InlineKeyboardButton("📄 Proforma sencilla", callback_data='crear_proforma_sencilla')],
+        [InlineKeyboardButton("📄 Proforma completa", callback_data='crear_proforma_completa')]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
 
