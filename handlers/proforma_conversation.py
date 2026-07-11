@@ -3,7 +3,7 @@ from telegram import Update, ReplyKeyboardMarkup, ReplyKeyboardRemove
 from telegram.ext import ContextTypes, ConversationHandler
 
 # Estados de la conversación
-NOMBRE, CI_RIF, DOMICILIO, CORREO, TELEFONO, STOCK, MODELO, COLOR, ANO, SERIAL_MOTOR, SERIAL_CARROCERIA, PLACA, PRECIO_VEHICULO, CERTIFICADO, COSTO_PLACA, TRASLADO = range(16)
+NOMBRE, CI_RIF, DOMICILIO, CORREO, TELEFONO, STOCK, MODELO, COLOR, ANO, SERIAL_MOTOR, SERIAL_CARROCERIA, PLACA, PRECIO_VEHICULO, CERTIFICADO, COSTO_PLACA, TRASLADO, CONFIRMAR_CORREO = range(17)
 
 async def iniciar_proforma(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Manejador para el botón de 'Crear Nueva Proforma'"""
@@ -197,8 +197,9 @@ async def recibir_traslado(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         from services.excel_service import generar_proforma_pdf
         pdf_path, xlsx_path = generar_proforma_pdf(context.user_data)
+        context.user_data['pdf_path'] = pdf_path
         
-        # Enviar el PDF
+        # Enviar el PDF por Telegram
         with open(pdf_path, 'rb') as f:
             await update.message.reply_document(
                 document=f,
@@ -206,14 +207,56 @@ async def recibir_traslado(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 caption="✅ Aquí tienes la proforma generada."
             )
             
-        # Opcional: borrar los archivos temporales después de enviarlos
-        # import os
-        # os.remove(pdf_path)
-        # os.remove(xlsx_path)
+        correo_cliente = context.user_data.get('correo')
+        
+        if correo_cliente and '@' in correo_cliente:
+            from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+            keyboard = [
+                [
+                    InlineKeyboardButton("✅ Sí, enviar", callback_data='enviar_correo_si'),
+                    InlineKeyboardButton("❌ No, cancelar", callback_data='enviar_correo_no')
+                ]
+            ]
+            reply_markup = InlineKeyboardMarkup(keyboard)
+            
+            await update.message.reply_text(
+                f"✨ Proforma generada exitosamente.\n\n"
+                f"¿Deseas enviar este documento al correo electrónico destinado a:\n"
+                f"<b>{correo_cliente}</b>?",
+                reply_markup=reply_markup,
+                parse_mode='HTML'
+            )
+            return CONFIRMAR_CORREO
+        else:
+            await update.message.reply_text("ℹ️ No se ofreció envío por correo porque no se proporcionó una dirección válida.")
+            return ConversationHandler.END
+            
     except Exception as e:
         import traceback
         traceback.print_exc()
         await update.message.reply_text(f"❌ Ocurrió un error al generar el PDF: {e}")
+        return ConversationHandler.END
+
+async def confirmar_envio_correo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+    
+    if query.data == 'enviar_correo_si':
+        correo_cliente = context.user_data.get('correo')
+        nombre_cliente = context.user_data.get('nombre')
+        pdf_path = context.user_data.get('pdf_path')
+        
+        await query.edit_message_text(f"📧 Enviando la proforma a <b>{correo_cliente}</b>...", parse_mode='HTML')
+        
+        try:
+            from services.email_service import enviar_proforma_correo
+            enviar_proforma_correo(correo_cliente, pdf_path, nombre_cliente)
+            await query.edit_message_text(f"✅ ¡Correo enviado exitosamente a <b>{correo_cliente}</b>!", parse_mode='HTML')
+        except Exception as email_err:
+            await query.edit_message_text(f"⚠️ Hubo un error enviando el correo:\n{email_err}", parse_mode='Markdown')
+            
+    else:
+        await query.edit_message_text("❌ Envío por correo cancelado.")
         
     return ConversationHandler.END
 

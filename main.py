@@ -9,9 +9,9 @@ from handlers.proforma_conversation import (
     recibir_correo, recibir_telefono, recibir_stock, recibir_modelo, 
     recibir_color, recibir_ano, recibir_serial_motor, recibir_serial_carroceria, 
     recibir_placa, recibir_precio_vehiculo, recibir_certificado, 
-    recibir_costo_placa, recibir_traslado, cancelar,
+    recibir_costo_placa, recibir_traslado, confirmar_envio_correo, cancelar,
     NOMBRE, CI_RIF, DOMICILIO, CORREO, TELEFONO, STOCK, MODELO, COLOR, ANO, 
-    SERIAL_MOTOR, SERIAL_CARROCERIA, PLACA, PRECIO_VEHICULO, CERTIFICADO, COSTO_PLACA, TRASLADO
+    SERIAL_MOTOR, SERIAL_CARROCERIA, PLACA, PRECIO_VEHICULO, CERTIFICADO, COSTO_PLACA, TRASLADO, CONFIRMAR_CORREO
 )
 
 load_dotenv()
@@ -52,6 +52,7 @@ def main():
             CERTIFICADO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_certificado)],
             COSTO_PLACA: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_costo_placa)],
             TRASLADO: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_traslado)],
+            CONFIRMAR_CORREO: [CallbackQueryHandler(confirmar_envio_correo, pattern='^enviar_correo_')]
         },
         fallbacks=[CommandHandler('cancelar', cancelar)]
     )
