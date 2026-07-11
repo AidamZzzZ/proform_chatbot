@@ -20,7 +20,17 @@ def init_db():
             domicilio TEXT,
             correo TEXT,
             telefono TEXT,
+            stock TEXT,
             modelo TEXT,
+            color TEXT,
+            ano TEXT,
+            serial_motor TEXT,
+            serial_carroceria TEXT,
+            placa TEXT,
+            precio_vehiculo TEXT,
+            certificado TEXT,
+            costo_placa TEXT,
+            traslado TEXT,
             tipo_proforma TEXT,
             fecha_creacion DATETIME
         )
@@ -38,15 +48,25 @@ def guardar_cliente(user_data):
         
         cursor.execute('''
             INSERT INTO clientes (
-                nombre, ci_rif, domicilio, correo, telefono, modelo, tipo_proforma, fecha_creacion
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                nombre, ci_rif, domicilio, correo, telefono, stock, modelo, color, ano, serial_motor, serial_carroceria, placa, precio_vehiculo, certificado, costo_placa, traslado, tipo_proforma, fecha_creacion
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             user_data.get('nombre', ''),
             user_data.get('ci_rif', ''),
             user_data.get('domicilio', ''),
             user_data.get('correo', ''),
             user_data.get('telefono', ''),
+            user_data.get('stock', ''),
             user_data.get('modelo', ''),
+            user_data.get('color', ''),
+            user_data.get('ano', ''),
+            user_data.get('serial_motor', ''),
+            user_data.get('serial_carroceria', ''),
+            user_data.get('placa', ''),
+            user_data.get('precio_vehiculo', ''),
+            user_data.get('certificado', ''),
+            user_data.get('costo_placa', ''),
+            user_data.get('traslado', ''),
             user_data.get('tipo_proforma', 'completa'),
             datetime.now()
         ))
