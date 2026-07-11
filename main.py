@@ -14,6 +14,8 @@ from handlers.proforma_conversation import (
     SERIAL_MOTOR, SERIAL_CARROCERIA, PLACA, PRECIO_VEHICULO, CERTIFICADO, COSTO_PLACA, TRASLADO, CONFIRMAR_CORREO
 )
 
+from services.db_service import init_db
+
 load_dotenv()
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
 
@@ -27,6 +29,9 @@ def main():
         print("⚠️ ERROR: Por favor configura TELEGRAM_BOT_TOKEN en el archivo .env")
         return
 
+    # Inicializar la base de datos
+    init_db()
+
     application = ApplicationBuilder().token(TOKEN).build()
 
     # Comando /start simple
@@ -34,7 +39,7 @@ def main():
 
     # Manejador de la conversación para la proforma
     conv_handler = ConversationHandler(
-        entry_points=[CallbackQueryHandler(iniciar_proforma, pattern='^crear_proforma$')],
+        entry_points=[CallbackQueryHandler(iniciar_proforma, pattern='^crear_proforma_')],
         states={
             NOMBRE: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_nombre)],
             CI_RIF: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_ci_rif)],
