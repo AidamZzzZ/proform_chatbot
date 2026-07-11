@@ -10,6 +10,11 @@ async def iniciar_proforma(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     
+    if query.data == 'crear_proforma_sencilla':
+        context.user_data['tipo_proforma'] = 'sencilla'
+    else:
+        context.user_data['tipo_proforma'] = 'completa'
+        
     await query.edit_message_text(
         '¡Genial! Vamos a crear una nueva proforma.\n'
         'Para cancelar en cualquier momento, escribe /cancelar.\n\n'
@@ -52,11 +57,31 @@ async def recibir_correo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def recibir_telefono(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['telefono'] = update.message.text
-    await update.message.reply_text(
-        'Casi terminamos los datos del cliente. Ingresa el **Número de Stock N°**:',
-        parse_mode='Markdown'
-    )
-    return STOCK
+    
+    if context.user_data.get('tipo_proforma') == 'sencilla':
+        # Cargar los modelos desde cars.json
+        try:
+            with open('data/cars.json', 'r') as f:
+                cars_data = json.load(f)
+            modelos = list(cars_data.keys())
+            reply_keyboard = [[m] for m in modelos]
+            markup = ReplyKeyboardMarkup(reply_keyboard, one_time_keyboard=True, resize_keyboard=True)
+        except Exception as e:
+            print(f"Error cargando cars.json: {e}")
+            markup = ReplyKeyboardRemove()
+
+        await update.message.reply_text(
+            'Excelente. Por favor, selecciona el **Modelo del Vehículo**:',
+            reply_markup=markup,
+            parse_mode='Markdown'
+        )
+        return MODELO
+    else:
+        await update.message.reply_text(
+            'Casi terminamos los datos del cliente. Ingresa el **Número de Stock N°**:',
+            parse_mode='Markdown'
+        )
+        return STOCK
 
 async def recibir_stock(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['stock'] = update.message.text
@@ -82,6 +107,27 @@ async def recibir_stock(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def recibir_modelo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     modelo_seleccionado = update.message.text
     context.user_data['modelo'] = modelo_seleccionado
+    
+    if context.user_data.get('tipo_proforma') == 'sencilla':
+        try:
+            with open('data/cars.json', 'r') as f:
+                cars_data = json.load(f)
+            
+            if modelo_seleccionado in cars_data:
+                anos = cars_data[modelo_seleccionado].get("anos", [])
+                reply_keyboard = [[str(a)] for a in anos]
+                markup = ReplyKeyboardMarkup(reply_keyboard, one_time_keyboard=True, resize_keyboard=True)
+                mensaje = f'Has seleccionado **{modelo_seleccionado}**. Selecciona el **Año** del vehículo:'
+            else:
+                markup = ReplyKeyboardRemove()
+                mensaje = 'Modelo no encontrado en la base de datos. Por favor, escribe el **Año** manualmente:'
+        except Exception as e:
+            print(f"Error procesando año desde cars.json: {e}")
+            markup = ReplyKeyboardRemove()
+            mensaje = 'Escribe el **Año** del vehículo manualmente:'
+            
+        await update.message.reply_text(mensaje, reply_markup=markup, parse_mode='Markdown')
+        return ANO
     
     try:
         with open('data/cars.json', 'r') as f:
@@ -130,12 +176,22 @@ async def recibir_color(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def recibir_ano(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['ano'] = update.message.text
-    await update.message.reply_text(
-        'Perfecto. Por favor, ingresa el **Serial del Motor**:',
-        reply_markup=ReplyKeyboardRemove(),
-        parse_mode='Markdown'
-    )
-    return SERIAL_MOTOR
+    
+    if context.user_data.get('tipo_proforma') == 'sencilla':
+        await update.message.reply_text(
+            '¡Genial! Ahora vamos con los **costos** (ingresa solo números, usa punto para decimales si es necesario).\n\n'
+            'Ingresa el **Precio del Vehículo**:',
+            reply_markup=ReplyKeyboardRemove(),
+            parse_mode='Markdown'
+        )
+        return PRECIO_VEHICULO
+    else:
+        await update.message.reply_text(
+            'Perfecto. Por favor, ingresa el **Serial del Motor**:',
+            reply_markup=ReplyKeyboardRemove(),
+            parse_mode='Markdown'
+        )
+        return SERIAL_MOTOR
 
 async def recibir_serial_motor(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['serial_motor'] = update.message.text

@@ -34,7 +34,7 @@ def main():
 
     # Manejador de la conversación para la proforma
     conv_handler = ConversationHandler(
-        entry_points=[CallbackQueryHandler(iniciar_proforma, pattern='^crear_proforma$')],
+        entry_points=[CallbackQueryHandler(iniciar_proforma, pattern='^crear_proforma_')],
         states={
             NOMBRE: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_nombre)],
             CI_RIF: [MessageHandler(filters.TEXT & ~filters.COMMAND, recibir_ci_rif)],
