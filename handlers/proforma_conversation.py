@@ -195,6 +195,9 @@ async def recibir_traslado(update: Update, context: ContextTypes.DEFAULT_TYPE):
     msg = await update.message.reply_text(resumen, parse_mode='Markdown')
     
     try:
+        from services.db_service import guardar_cliente
+        guardar_cliente(context.user_data)
+        
         from services.excel_service import generar_proforma_pdf
         pdf_path, xlsx_path = generar_proforma_pdf(context.user_data)
         context.user_data['pdf_path'] = pdf_path
